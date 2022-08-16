@@ -1,9 +1,9 @@
 {
     "name": "Starstorm Lost",
 	"version": "0.1.0",
-    "description": "Starstorm survivors that lost the poll, now finished up. \nCurrently implements four survivors and two variants. \n\n     Profile Flags: \n\n- ssl_truebrawler: Enables Brawler's true potential, including 7 additional moves executed via fighting-game style inputs. \n- ssl_debug: Enables several debug features, mainly a display of Brawler's input systems. \n- ssl_heckbosses: Brawler can suplex any enemy.",
+    "description": "Starstorm survivors that lost the poll, now finished up. \nMost recent addition is a fully reworked Brawler, much in thanks to DeegerDill/DD. \nCurrently implements four survivors and two variants. No profile codes yet. ssl_heckbosses soon.",
 	"internalname": "SSLost",
-    "author": "Neik, Jingo, Altzeus",
+    "author": "Neik, Jingo, Altzeus, DeegerDill, AnAwesomeDudette",
 	"mpcompat": true,
 	"dependencies": [
 		{
