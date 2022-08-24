@@ -44,7 +44,7 @@ local sprSkills = Sprite.load("Scout_Skills", path.."skills", 5, 0, 0)
 local sprSkills2 = Sprite.load("Scout_Skills2", path.."skillsCount", 11, 0, 0)
 
 -- Selection sprite
-scout.loadoutSprite = Sprite.load("Scout_Select", path.."select", 12, 2, 0)
+scout.loadoutSprite = Sprite.load("Scout_Select", path.."Select", 12, 2, 0)
 
 -- Selection description
 scout:setLoadoutInfo(
