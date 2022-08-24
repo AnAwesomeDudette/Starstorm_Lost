@@ -1,6 +1,6 @@
 # Starstorm_Lost
 for all the lost bois of starstorm :)
-by Jingo, Altzeus, DeegerDill, AnAwesomeDudette, and NK
+by Jingo, Altzeus, DeegerDill, JESUSPXP, AnAwesomeDudette, and NK
 
 Download & Installation:
 To download, press the button that reads [Code] in green, and download as .zip.
