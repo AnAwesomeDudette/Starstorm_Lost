@@ -1,9 +1,9 @@
 {
     "name": "Starstorm Lost",
-	"version": "0.7.5",
-    "description": "Starstorm survivors that lost the poll, now finished up. \nMost recent addition is a fully reworked Brawler, much in thanks to DeegerDill/DD. \nCurrently implements four survivors and two variants. No profile codes yet. ssl_heckbosses soon.",
+	"version": "1.0.0",
+    "description": "Starstorm survivors that lost the poll, now finished up. \nCurrently implements four survivors. No profile codes yet. ssl_heckbosses soon.",
 	"internalname": "SSLost",
-    "author": "Neik, Jingo, Altzeus, DeegerDill, AnAwesomeDudette",
+    "author": "Neik, Jingo, Altzeus, DeegerDill, JESUSPXP, AnAwesomeDudette",
 	"mpcompat": true,
 	"dependencies": [
 		{
