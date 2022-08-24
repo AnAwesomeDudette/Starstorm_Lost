@@ -634,8 +634,8 @@ ctrl:addCallback("step", function(self)
 			local hit = {} --please work please work please work please work please work plea
 			while r > 0 do
 				local actors = pobj.actors:findAllLine(self.x, self.y, selfData.xLaser, selfData.yLaser)
-				selfData.xLaser = self.x + math.cos(direction) * r
-				selfData.yLaser = self.y - math.sin(direction) * r
+				--selfData.xLaser = self.x + math.cos(direction) * r
+				--selfData.yLaser = self.y - math.sin(direction) * r
 				local enemy
 				if actors then 
 					for _, actor in ipairs(actors) do
@@ -718,7 +718,7 @@ ctrl:addCallback("draw", function(self)
 				local pogDistance = distance(self.x, self.y, selfData.xLaser, selfData.yLaser)
 				for i = 1, 9 do
 					local pogX = self.x + math.cos(math.rad(pogAngle)) * (pogDistance - (i - 1) * 2)
-					local pogY = self.y - math.sin(math.rad(pogAngle)) * (pogDistance - (i - 1) * 2)
+					local pogY = self.y - math.sin(math.rad(pogAngle)) * (pogDistance - (i - 1) * 2) + 9
 					graphics.line(self.x, self.y, pogX, pogY, i)
 				end
 			end
