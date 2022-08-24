@@ -106,6 +106,10 @@ scout:addCallback("init", function(player)
 	playerData.assignTarget = true
 	playerData.canRelease = -1
 	
+	playerData.bulletSpray = {0, 17, 9, 29, 34, 23, 40, 16, 33, 14, 17, 5, 24, 13, 37, 4}
+	playerData.bulletSprayCurrent = 1
+	playerData.bulletSprayMax = #playerData.bulletSpray
+	
 	if Difficulty.getActive() == dif.Drizzle then
 		player:survivorSetInitialStats(150, 12, 0.035)
 	else
@@ -519,11 +523,19 @@ ctrl:addCallback("step", function(self)
 		
 		if not selfData.newx and not selfData.newy then --needs synced
 			if selfData.target then
+				--[[
 				selfData.newx = math.clamp(self.x + math.random(selfData.target.sprite.width * 2 + 20, selfData.target.sprite.width * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.x - self.x)) * RandomStuff(), selfData.target.x - 80, selfData.target.x + 80)
 				selfData.newy = math.clamp(self.y + math.random(selfData.target.sprite.height * 2 + 20, selfData.target.sprite.height * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.y - self.y)) * RandomStuff(), selfData.target.y - 80, selfData.target.y + 80)
+				]]
+				selfData.newx = selfData.target.x + (selfData.target.sprite.width*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
+				selfData.newy = selfData.target.y + (selfData.target.sprite.height*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
 			else
+				--[[
 				selfData.newx = math.clamp(self.x + math.random(10, 40) * NoZeroesPlease(math.sign(parent.x - self.x)) * RandomStuff(), parent.x - 60, parent.x + 60)
 				selfData.newy = math.clamp(self.y + math.random(10, 40) * NoZeroesPlease(math.sign(parent.y - self.y)) * RandomStuff(), parent.y - 60, parent.y + 60)
+				]]
+				selfData.newx = parent.x + 24 * parent.xscale
+				selfData.newy = parent.y - 24
 			end
 			--selfData.speed = math.sqrt(distance(self.x, self.y, selfData.newx, selfData.newy)) / 3
 			selfData.newdirection = posToAngle(self.x, self.y, selfData.newx, selfData.newy)
@@ -943,6 +955,17 @@ scout:addCallback("onSkill", function(player, skill, relevantFrame)
 	local playerData = player:getData()
 	
 	if skill == 1 and not playerData.skin_skill1Override then
+	
+		local function findAngle()
+			local angle = 0
+			angle = playerData.bulletSpray[playerData.bulletSprayCurrent] - 20
+			playerData.bulletSprayCurrent = math.approach(playerData.bulletSprayCurrent, playerData.bulletSprayMax, 1)
+			if playerData.bulletSprayCurrent == playerData.bulletSprayMax then
+				playerData.bulletSprayCurrent = 1
+			end
+			return angle
+		end
+	
 		if relevantFrame >= 1 and relevantFrame <= 6 then 
 			--sfx.CowboyShoot1:play(1.7, 0.6)
 			sfx.ChildDeath:play(2.4 + math.random(-2, 3) * 0.1, 0.4)
@@ -955,9 +978,9 @@ scout:addCallback("onSkill", function(player, skill, relevantFrame)
 					local add = 0
 					if midair then
 						sparks = nil
-						angle = -90 + math.random(-20, 20) * 0.5 --needs synced?
+						angle = -90 + findAngle() * 0.5 --needs synced?
 					else
-						angle = angle + math.random(-5, 5) * 0.5 --?????????????
+						angle = angle + findAngle() * 0.5 * 0.5--?????????????
 						add = -3
 					end
 					local xx = player.x + math.cos(math.rad(angle)) * 6
