@@ -244,7 +244,7 @@ Brawler:addCallback("levelUp", function(player)
 end)
 
 Brawler:addCallback("scepter", function(player)
-	if player:getData().grabbing then
+	if not player:getData().grabbing then
 		player:setSkill(4,
 			"Wrath of a Raging Bear",
 			"Dash forwards, grabbing onto an enemy or Boss. \nAll of your skills change function and deal increased damage if an enemy is grabbed.",
@@ -514,10 +514,11 @@ Brawler:addCallback("step", function(player)
 				if playerData.grabbing and playerData.grabVictim:isValid() then
 					playerData.grabVictim:getData().tossDirY = -1
 					playerData.grabVictim:applyBuff(buff.brawlerToss, 30)
+					playerData.grabVictim.angle = 0
+					playerData.grabVictim:getData().brawlerGrapple = nil
 				end
 				
-				playerData.grabVictim:getData().brawlerGrapple = nil
-				playerData.grabVictim.angle = 0
+				
 				playerData.grabVictim = -4
 				playerData.grabbing = false
 				
@@ -545,7 +546,7 @@ Brawler:addCallback("step", function(player)
 		end
 	end
 	
-	if playerData.grabbing and playerAc.free == 0 then
+	if playerData.grabbing and playerAc.free == 0 and playerAc.scepter > 0 then
 		par.BrawlDust:burst("middle", player.x-8+math.random(16), player.y+4, 1)
 	end
 end)
@@ -831,9 +832,8 @@ Brawler:addCallback("onSkill", function(player, skill, relevantFrame)
 						bullet:getData().targetChosen = playerData.grabVictim
 						bullet.sprite = playerData.grabVictim.sprite
 						bullet.mask = playerData.grabVictim.mask
+					playerData.grabVictim:getData().brawlerGrapple = nil
 				end
-				playerData.grabVictim:getData().brawlerGrapple = nil
-				
 				playerData.grabVictim = -4
 				playerData.grabbing = false
 			end
@@ -888,7 +888,9 @@ Brawler:addCallback("onSkill", function(player, skill, relevantFrame)
 		
 		if relevantFrame == 2 then
 			playerData.xx = -8 playerData.yy = -6
-			playerData.grabVictim.angle = 90
+			if playerData.grabbing and playerData.grabVictim:isValid() then
+				playerData.grabVictim.angle = 90
+			end
 		end
 		
 		if relevantFrame == 3 then
@@ -897,7 +899,9 @@ Brawler:addCallback("onSkill", function(player, skill, relevantFrame)
 		
 		if relevantFrame == 3 then
 			playerData.xx = 0 playerData.yy = 8
-			playerData.grabVictim.angle = 180
+			if playerData.grabbing and playerData.grabVictim:isValid() then
+				playerData.grabVictim.angle = 180
+			end
 		end
 		
 		if relevantFrame == 4 then
