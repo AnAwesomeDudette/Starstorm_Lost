@@ -837,8 +837,8 @@ end)
 obj.ScoutWind:addCallback("step", function(self)
 	if onScreenPos(self.x, self.y + (self.sprite.height * self.yscale * 0.5)) then
 		for _, actor in ipairs(pobj.actors:findAllRectangle(self.x, self.y, self.x + self.sprite.width * self.xscale, self.y + self.sprite.height * self.yscale)) do
-			if actor and actor:isValid() and actor:get("pVspeed") then
-				actor:set("pVspeed", actor:get("pVspeed") - actor:get("pGravity1") - 0.12)
+			if actor and actor:isValid() and actor:get("pVspeed") and actor:get("moveUpHold") == 1 then
+				actor:set("pVspeed", actor:get("pVspeed") - (actor:get("pGravity1")*0.75) - 0.11)
 			end
 		end
 		for i = 1, global.quality - 1 do
@@ -860,12 +860,16 @@ obj.ScoutPad.sprite = Sprite.load("Scout_Pad", path.."scifan", 8, 19, 23)
 obj.ScoutPad:addCallback("create", function(self)
 	self.spriteSpeed = 0.25
 	self.mask = padMask
+	self:getData().life = 60*10
 end)
 obj.ScoutPad:addCallback("step", function(self)
 	
 
 	if self and self:isValid() then
 		local selfData = self:getData()
+		if selfData.life > 0 then
+			selfData.life = selfData.life - 1
+		end
 		
 		if selfData.xSpeed and selfData.ySpeed then
 			if self:collidesMap(self.x + selfData.xSpeed, self.y) then
@@ -906,7 +910,7 @@ obj.ScoutPad:addCallback("step", function(self)
 			end
 		end
 		
-		if selfData.kill then
+		if selfData.kill or selfData.life <= 0 then
 			if selfData.wind then
 				selfData.wind:destroy()
 			end
@@ -991,7 +995,8 @@ scout:addCallback("onSkill", function(player, skill, relevantFrame)
 					local add = 0
 					if midair then
 						sparks = nil
-						angle = -90 + findAngle() * 0.5 --needs synced?
+						local number = (playerAc.pHspeed > 0 and 1) or (playerAc.pHspeed == 0 and 0) or -1
+						angle = 270+((45*number) + findAngle() * 0.5) --needs synced?
 					else
 						angle = angle + findAngle() * 0.5 * 0.5--?????????????
 						add = -3
@@ -1079,7 +1084,7 @@ scout:addCallback("step", function(player)
 	end
 	
 	if playerAc.free == 0 then
-		playerData.hoverTimer = 240
+		playerData.hoverTimer = 60*(math.ceil(playerAc.pVmax*0.75))
 	end
 	
 	if playerData.hoverTimer then
