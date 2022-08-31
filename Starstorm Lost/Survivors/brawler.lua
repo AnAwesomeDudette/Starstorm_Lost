@@ -212,7 +212,6 @@ Brawler:addCallback("init", function(player)
 	playerData.grabbing = false
 
 	playerData.z_queue = 0
-	
 	playerData.grabVictim = -4
 	playerData.grabRock = false
 	
@@ -417,6 +416,10 @@ Brawler:addCallback("step", function(player)
 		playerData.lastGrabbing = playerData.grabbing
 	end
 	
+	if playerData.grabbing == false and playerAc.canrope == 0 then
+		playerAc.canrope = 1
+	end
+	
 	if playerData.awaitingContact and playerData.awaitingContact:isValid() then
 		if player:get("pVspeed") == 0 and not player:getData().xAccel then
 			playerData.awaitingContact = nil
@@ -560,7 +563,7 @@ Brawler:addCallback("useSkill", function(player, skill)
 		local cd = true					
 		if skill == 1 then
 			if playerData.grabbing == false then
-				
+				playerAc.canrope = 1
 				if playerData.punch == 0 then
 					player:survivorActivityState(1.1, player:getAnimation("shoot1_1"), 0.20, true, true)
 				elseif playerData.punch == 1 then
@@ -581,6 +584,7 @@ Brawler:addCallback("useSkill", function(player, skill)
 		elseif skill == 2 then
 			playerAc.activity_var1 = 0
 			if playerData.grabbing == false then
+				playerAc.canrope = 1
 				player:survivorActivityState(2.1, player:getAnimation("shoot2_1"), 0.20, true, true)
 				playerData.punch = 0
 			else
@@ -605,7 +609,7 @@ Brawler:addCallback("useSkill", function(player, skill)
 				playerAc.activity_var1 = 0
 				player:getData().act = 0
 			else
-				
+				playerAc.canrope = 1
 				playerData.xx = 12
 				playerData.yy = -12
 				player:survivorActivityState(4.1, player:getAnimation("shoot4_1"), 0.25, true, false)
@@ -786,8 +790,8 @@ Brawler:addCallback("onSkill", function(player, skill, relevantFrame)
 				local eY = player.y
 				
 				if playerData.grabbing and playerData.grabVictim:isValid() then
-					eX = playerData.grabVictim.x
-					eY =  playerData.grabVictim.y
+					playerData.grabVictim.x = eX
+					playerData.grabVictim.y = eY
 				end
 				
 				for i = 0, playerAc.sp do

@@ -211,7 +211,7 @@ objBullet:addCallback("step", function(self)
 					end	
 				end]]
 			else
-				bullet = selfData.parent:fireBullet(self.x, self.y, 0, 1, 0.5, nil, DAMAGER_NO_PROC)
+				bullet = selfData.parent:fireBullet(self.x, self.y, 0, 1, 0.5, nil)
 			end
 			bullet:set("specific_target", actor.id)
 			if selfData.doTag then
@@ -326,7 +326,7 @@ objPing:addCallback("create", function(self)
 	local selfData = self:getData()
 	
 	self.alpha = 0
-	selfData.angle = math.random(0, 360)
+	selfData.angle = 90
 	selfData.speed = 1.5
 	selfData.life = 180
 end)
@@ -461,250 +461,256 @@ ctrl:addCallback("step", function(self)
 	local selfData = self:getData()
 	local parent = selfData.parent
 	
-	if parent and not selfData.setup then
-		selfData.setup = true
-		selfData.peons = parent:getData().scoutDrones
-	end
-	
-	local parentSpeed = math.sqrt((parent:getAccessor().pHmax + parent:getAccessor().pVmax) / 2)
-	if not selfData.laserCharge then
-		selfData.speed = math.approach(selfData.speed, parentSpeed, 0.1 * (parentSpeed - selfData.speed))
-		if selfData.dirSwapped then
-			selfData.dirSwapped = false
-		end
-	else
-		if not selfData.dirSwapped then 
-			selfData.dirSwapped = true
-			for i = 1, 3 do
-				selfData.peons[i]:getData().spinDir = selfData.peons[i]:getData().spinDir * -1
-			end	
-			selfData.laserAngleStart = posToAngle(self.x, self.y, parent.x, parent.y) + 60 * selfData.peons[1]:getData().spinDir
-			selfData.laserAngleEnd = selfData.laserAngleStart - 120 * selfData.peons[1]:getData().spinDir
-			selfData.laserDir = math.sign(selfData.laserAngleStart - selfData.laserAngleEnd)
-			selfData.laserAngle = selfData.laserAngleStart
-		end
-		selfData.speed = math.approach(selfData.speed, 0, 0.2 * selfData.speed)
-	end
-	selfData.direction = selfData.direction - angleDif(selfData.direction, selfData.newdirection) * selfData.turnSpeed
-	selfData.turnSpeed = selfData.turnSpeed + 0.005
-	
-	selfData.targetTimer = selfData.targetTimer + 1
-	local resetTime = 5*60
-	if selfData.state == "passive" and parent:getData().droneMagnet == 0 and parent:getData().freeze == 0 then
-		if not selfData.target then
-			local targets = {}
-			local r = 120
-			for _, actor in ipairs(pobj.actors:findAllEllipse(self.x - r, self.y - r, self.x + r, self.y + r)) do
-				if actor and actor:isValid() and actor:get("team") ~= parent:get("team") then
-					--[[table.insert(targets, actor)]]
-					--nooo moooore targetseeking !
-				end
-			end
-			
-			if #targets > 0 then
-				selfData.target = targets[math.random(1, #targets)] 
-				selfData.newx = nil
-				selfData.newy = nil
-			end
-		elseif not selfData.target:isValid() then
-			selfData.target = nil
-			selfData.newx = nil
-			selfData.newy = nil
-		else
-			if selfData.targetTimer % math.floor(math.max(12/parent:get("attack_speed"), 1)) == 0 then --i am illiterate [2!!]
-				selfData.peons[selfData.currentFire]:getData().target = selfData.target
-				selfData.currentFire = selfData.currentFire % 3 + 1
-				--selfData.targetTimer = 0
-			end
-			if selfData.targetTimer % resetTime == 0 then
-				selfData.target = nil
-			end
+	if parent and parent:isValid() then
+		if  not selfData.setup then
+			selfData.setup = true
+			selfData.peons = parent:getData().scoutDrones
 		end
 		
-		if not selfData.newx and not selfData.newy then --needs synced
-			if selfData.target then
-				--[[
-				selfData.newx = math.clamp(self.x + math.random(selfData.target.sprite.width * 2 + 20, selfData.target.sprite.width * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.x - self.x)) * RandomStuff(), selfData.target.x - 80, selfData.target.x + 80)
-				selfData.newy = math.clamp(self.y + math.random(selfData.target.sprite.height * 2 + 20, selfData.target.sprite.height * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.y - self.y)) * RandomStuff(), selfData.target.y - 80, selfData.target.y + 80)
-				]]
-				selfData.newx = selfData.target.x + (selfData.target.sprite.width*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
-				selfData.newy = selfData.target.y + (selfData.target.sprite.height*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
-			else
-				--[[
-				selfData.newx = math.clamp(self.x + math.random(10, 40) * NoZeroesPlease(math.sign(parent.x - self.x)) * RandomStuff(), parent.x - 60, parent.x + 60)
-				selfData.newy = math.clamp(self.y + math.random(10, 40) * NoZeroesPlease(math.sign(parent.y - self.y)) * RandomStuff(), parent.y - 60, parent.y + 60)
-				]]
-				selfData.newx = parent.x + 24 * parent.xscale
-				selfData.newy = parent.y - 24
+		
+		
+		local parentSpeed = math.sqrt((parent:getAccessor().pHmax + parent:getAccessor().pVmax) / 2)
+		if not selfData.laserCharge then
+			selfData.speed = math.approach(selfData.speed, parentSpeed, 0.1 * (parentSpeed - selfData.speed))
+			if selfData.dirSwapped then
+				selfData.dirSwapped = false
 			end
-			--selfData.speed = math.sqrt(distance(self.x, self.y, selfData.newx, selfData.newy)) / 3
-			selfData.newdirection = posToAngle(self.x, self.y, selfData.newx, selfData.newy)
-			selfData.turnSpeed = 0.01
-			selfData.droneTimer = 0
 		else
-			selfData.droneTimer = selfData.droneTimer + 1
-			self.x = self.x + math.cos(math.rad(selfData.direction)) * selfData.speed
-			self.y = self.y - math.sin(math.rad(selfData.direction)) * selfData.speed
-			if selfData.laserCharge and math.floor(selfData.speed * 2) == 0 then 
-				selfData.state = "laser"
-				selfData.laserChargeTimer = 30
+			if not selfData.dirSwapped then 
+				selfData.dirSwapped = true
 				for i = 1, 3 do
-					selfData.peons[i]:getData().target = nil
-				end
-				selfData.newx = nil
-				selfData.newy = nil
-			elseif math.floor(selfData.direction / 20) == math.floor(selfData.newdirection / 20) or selfData.droneTimer > 20 then
-				selfData.newx = nil
-				selfData.newy = nil
+					selfData.peons[i]:getData().spinDir = selfData.peons[i]:getData().spinDir * -1
+				end	
+				selfData.laserAngleStart = posToAngle(self.x, self.y, parent.x, parent.y) + 60 * selfData.peons[1]:getData().spinDir
+				selfData.laserAngleEnd = selfData.laserAngleStart - 120 * selfData.peons[1]:getData().spinDir
+				selfData.laserDir = math.sign(selfData.laserAngleStart - selfData.laserAngleEnd)
+				selfData.laserAngle = selfData.laserAngleStart
 			end
+			selfData.speed = math.approach(selfData.speed, 0, 0.2 * selfData.speed)
 		end
-	end
-	
-	local chaseTarget = true
-	local function doChase()
-		local dist
-		local kind
-		if (not selfData.target) or (not selfData.target:isValid()) or (not chaseTarget) then
-			self.x = math.approach(self.x, parent.x, (parent.x - self.x) * 0.22)
-			self.y = math.approach(self.y, parent.y, (parent.y - self.y) * 0.22)
-			dist = distance(self.x, self.y, parent.x, parent.y)
-			kind = "parent"
-		else
-			local newX = selfData.target.x
-			local newY = selfData.target.y - selfData.target.sprite.height
-			self.x = math.approach(self.x, newX, (newX - self.x) * 0.25)
-			self.y = math.approach(self.y, newY, (newY - self.y) * 0.25)
-			dist = distance(self.x, self.y, newX, newY)
-			kind = "enemy"
-		end
-		return dist, kind --unnecessary, experimental
-	end
-	if parent:getData().droneMagnet > 0 then
-		selfData.targetTimer = 0
-		local _, kind = doChase()
-		--if distance then
-		selfData.targetKind = kind
-	end
-	
-	if selfData.state == "laser" then 
-		selfData.targetTimer = 0
-		if selfData.targetKind == "enemy" then
-			if selfData.target and selfData.target:isValid() then
-				doChase() --I need to fix it such that it will only seek on the condition that it activated above a target, AND make it such that it will activate when in proximity to a target. Otherwise, it should exclusively follow the player for the duration. It should NOT return to the player on target kill.
-			else
-				local newTarget = nil
+		selfData.direction = selfData.direction - angleDif(selfData.direction, selfData.newdirection) * selfData.turnSpeed
+		selfData.turnSpeed = selfData.turnSpeed + 0.005
+		
+		selfData.targetTimer = selfData.targetTimer + 1
+		local resetTime = 3*60
+		if selfData.state == "passive" and parent:getData().droneMagnet == 0 and parent:getData().freeze == 0 then
+			if not selfData.target then
+				local targets = {}
 				local r = 120
 				for _, actor in ipairs(pobj.actors:findAllEllipse(self.x - r, self.y - r, self.x + r, self.y + r)) do
 					if actor and actor:isValid() and actor:get("team") ~= parent:get("team") then
-						if not newTarget then 
-							newTarget = actor
-						elseif distance(self.x, self.y, actor.x, actor.y) < distance(self.x, self.y, newTarget.x, newTarget.y) then
-							newTarget = actor
-						end
+						--[[table.insert(targets, actor)]]
+						--nooo moooore targetseeking !
 					end
 				end
-				if newTarget then
-					selfData.target = newTarget
+				
+				if #targets > 0 then
+					selfData.target = targets[math.random(1, #targets)] 
 					selfData.newx = nil
 					selfData.newy = nil
-				else
-					selfData.targetKind = "parent"
 				end
-			end
-		else
-			doChase()
-		end
-		if selfData.laserChargeTimer > 0 then 
-			selfData.laserChargeTimer = selfData.laserChargeTimer - 1
-		end
-		if selfData.laserChargeTimer == 0 then
-			if not selfData.collisionDetector then
-				--selfData.collisionDetector = obj.LaserCollision:create(self.x, self.y)
-				--print(selfData.collisionDetector)
-			end
-			
-			local r = 180
-			local direction = math.rad(selfData.laserAngle)
-			selfData.xLaser = self.x + math.cos(direction) * r
-			selfData.yLaser = self.y - math.sin(direction) * r
-			local boom = false --let's see how this feels !
-			--okay yeah tile explosions are proooobably better ...
-			local optionalCondition = (selfData.laserTime % math.floor(math.max(10/selfData.parent:get("attack_speed"), 1)) == 0) --i am illiterate
-			
-			while r > 0 do
-				selfData.xLaser = self.x + math.cos(direction) * r
-				selfData.yLaser = self.y - math.sin(direction) * r
-				local tile = obj.B:findLine(self.x, self.y, selfData.xLaser, selfData.yLaser) or obj.BNoSpawn:findLine(self.x, self.y, selfData.xLaser, selfData.yLaser)
-				if tile then
-					r = r - 1
-					boom = true
-				else
-					break
+			elseif not selfData.target:isValid() then
+				selfData.target = nil
+				selfData.newx = nil
+				selfData.newy = nil
+			else
+				if selfData.targetTimer % math.floor(math.max(15/parent:get("attack_speed"), 1)) == 0 then --i am illiterate [2!!]
+					selfData.peons[selfData.currentFire]:getData().target = selfData.target
+					selfData.currentFire = selfData.currentFire % 3 + 1
+					--selfData.targetTimer = 0
+				end
+				if selfData.targetTimer % resetTime == 0 then
+					selfData.target = nil
 				end
 			end
 			
-			local hit = {} --please work please work please work please work please work plea
-			while r > 0 do
-				local actors = pobj.actors:findAllLine(self.x, self.y, selfData.xLaser, selfData.yLaser)
-				--selfData.xLaser = self.x + math.cos(direction) * r
-				--selfData.yLaser = self.y - math.sin(direction) * r
-				local enemy
-				if actors then 
-					for _, actor in ipairs(actors) do
+			if not selfData.newx and not selfData.newy then --needs synced
+				if selfData.target then
+					--[[
+					selfData.newx = math.clamp(self.x + math.random(selfData.target.sprite.width * 2 + 20, selfData.target.sprite.width * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.x - self.x)) * RandomStuff(), selfData.target.x - 80, selfData.target.x + 80)
+					selfData.newy = math.clamp(self.y + math.random(selfData.target.sprite.height * 2 + 20, selfData.target.sprite.height * 2 + 40) * NoZeroesPlease(math.sign(selfData.target.y - self.y)) * RandomStuff(), selfData.target.y - 80, selfData.target.y + 80)
+					]]
+					selfData.newx = selfData.target.x + (selfData.target.sprite.width*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
+					selfData.newy = selfData.target.y + (selfData.target.sprite.height*2 + 24) * NoZeroesPlease(math.sign(selfData.target.x - self.x))
+				else
+					--[[
+					selfData.newx = math.clamp(self.x + math.random(10, 40) * NoZeroesPlease(math.sign(parent.x - self.x)) * RandomStuff(), parent.x - 60, parent.x + 60)
+					selfData.newy = math.clamp(self.y + math.random(10, 40) * NoZeroesPlease(math.sign(parent.y - self.y)) * RandomStuff(), parent.y - 60, parent.y + 60)
+					]]
+					selfData.newx = parent.x + 24 * parent.xscale
+					selfData.newy = parent.y - 24
+				end
+				--selfData.speed = math.sqrt(distance(self.x, self.y, selfData.newx, selfData.newy)) / 3
+				selfData.newdirection = posToAngle(self.x, self.y, selfData.newx, selfData.newy)
+				selfData.turnSpeed = 0.01
+				selfData.droneTimer = 0
+			else
+				selfData.droneTimer = selfData.droneTimer + 1
+				self.x = self.x + math.cos(math.rad(selfData.direction)) * selfData.speed
+				self.y = self.y - math.sin(math.rad(selfData.direction)) * selfData.speed
+				if selfData.laserCharge and math.floor(selfData.speed * 2) == 0 then 
+					selfData.state = "laser"
+					selfData.laserChargeTimer = 30
+					for i = 1, 3 do
+						selfData.peons[i]:getData().target = nil
+					end
+					selfData.newx = nil
+					selfData.newy = nil
+				elseif math.floor(selfData.direction / 20) == math.floor(selfData.newdirection / 20) or selfData.droneTimer > 20 then
+					selfData.newx = nil
+					selfData.newy = nil
+				end
+			end
+		end
+		
+		local chaseTarget = true
+		local function doChase()
+			local dist
+			local kind
+			if (not selfData.target) or (not selfData.target:isValid()) or (not chaseTarget) then
+				self.x = math.approach(self.x, parent.x, (parent.x - self.x) * 0.22)
+				self.y = math.approach(self.y, parent.y, (parent.y - self.y) * 0.22)
+				dist = distance(self.x, self.y, parent.x, parent.y)
+				kind = "enemy"
+			else
+				local newX = selfData.target.x
+				local newY = selfData.target.y - selfData.target.sprite.height
+				self.x = math.approach(self.x, newX, (newX - self.x) * 0.25)
+				self.y = math.approach(self.y, newY, (newY - self.y) * 0.25)
+				dist = distance(self.x, self.y, newX, newY)
+				kind = "enemy"
+			end
+			return dist, kind --unnecessary, experimental
+		end
+		if parent:getData().droneMagnet > 0 then
+			selfData.targetTimer = 0
+			local _, kind = doChase()
+			--if distance then
+			selfData.targetKind = kind
+		end
+		
+		if selfData.state == "laser" then 
+			selfData.targetTimer = 0
+			if selfData.targetKind == "enemy" then
+				if selfData.target and selfData.target:isValid() then
+					doChase() --I need to fix it such that it will only seek on the condition that it activated above a target, AND make it such that it will activate when in proximity to a target. Otherwise, it should exclusively follow the player for the duration. It should NOT return to the player on target kill.
+				else
+					local newTarget = nil
+					local r = 120
+					for _, actor in ipairs(pobj.actors:findAllEllipse(self.x - r, self.y - r, self.x + r, self.y + r)) do
 						if actor and actor:isValid() and actor:get("team") ~= parent:get("team") then
-							r = r - 1
-							boom = true
-							enemy = true
-							if optionalCondition and not hit[actor] then
-								local bullet = selfData.parent:fireBullet(actor.x, actor.y, 0, 1, 1, sprExp)
-								bullet:set("specific_target", actor.id)
-								hit[actor] = true
-								--print(bullet:get("damage"))
+							if not newTarget then 
+								newTarget = actor
+							elseif distance(self.x, self.y, actor.x, actor.y) < distance(self.x, self.y, newTarget.x, newTarget.y) then
+								newTarget = actor
 							end
-							--break
 						end
 					end
-				else
-					break
+					if newTarget then
+						selfData.target = newTarget
+						selfData.newx = nil
+						selfData.newy = nil
+					else
+						selfData.targetKind = "parent"
+					end
 				end
-				if not enemy then
-					break
-				end
-			end
-			
-			if boom and optionalCondition then 
-				if not sfx.GiantJellyExplosion:isPlaying() then
-					sfx.GiantJellyExplosion:play(1.7, 0.2)
-				end
-				if onScreen(self) then
-					misc.shakeScreen(3)
-				end
-				--misc.fireExplosion(selfData.xLaser, selfData.yLaser, 16/19, 16/4, parent:get("damage") * ((r + 90) / 270), parent:get("team"), sprExp, nil)
-				--print(selfData.xLaser.."/"..selfData.yLaser)
-			end	
-			
-			local ogCondition = (selfData.laserAngle == selfData.laserAngleEnd)
-			local newCondition = (selfData.laserTime == selfData.maxLaserTime + selfData.maxLaserTime * selfData.parent:get("scepter"))
-			
-			if --[[ogCondition]] newCondition then 
-				selfData.state = "passive"
-				selfData.laserCharge = false
-				selfData.laserChargeTimer = nil
-				--[[
-				objPing:create(self.x, self.y)
-				objPingCircle:create(self.x, self.y)
-				]]
-				selfData.laserTime = 0
-				--selfData.collisionDetector:destroy()
-				--selfData.collisionDetector = nil
 			else
-				selfData.laserTime = math.approach(selfData.laserTime, selfData.maxLaserTime + selfData.maxLaserTime * selfData.parent:get("scepter"), 1)
+				doChase()
 			end
-			
-			--selfData.laserAngle = selfData.laserAngle - 3 * selfData.laserDir
-			selfData.laserAngle = 269 + 1 --ayylmao
-			selfData.laserDir = 0
+			if selfData.laserChargeTimer > 0 then 
+				selfData.laserChargeTimer = selfData.laserChargeTimer - 1
+			end
+			if selfData.laserChargeTimer == 0 then
+				if not selfData.collisionDetector then
+					--selfData.collisionDetector = obj.LaserCollision:create(self.x, self.y)
+					--print(selfData.collisionDetector)
+				end
+				
+				local r = 180
+				local direction = math.rad(selfData.laserAngle)
+				selfData.xLaser = self.x + math.cos(direction) * r
+				selfData.yLaser = self.y - math.sin(direction) * r
+				local boom = false --let's see how this feels !
+				--okay yeah tile explosions are proooobably better ...
+				local optionalCondition = (selfData.laserTime % math.floor(math.max(10/selfData.parent:get("attack_speed"), 1)) == 0) --i am illiterate
+				
+				while r > 0 do
+					selfData.xLaser = self.x + math.cos(direction) * r
+					selfData.yLaser = self.y - math.sin(direction) * r
+					local tile = obj.B:findLine(self.x, self.y, selfData.xLaser, selfData.yLaser) or obj.BNoSpawn:findLine(self.x, self.y, selfData.xLaser, selfData.yLaser)
+					if tile then
+						r = r - 1
+						boom = true
+					else
+						break
+					end
+				end
+				
+				local hit = {} --please work please work please work please work please work plea
+				while r > 0 do
+					local actors = pobj.actors:findAllLine(self.x, self.y, selfData.xLaser, selfData.yLaser)
+					--selfData.xLaser = self.x + math.cos(direction) * r
+					--selfData.yLaser = self.y - math.sin(direction) * r
+					local enemy
+					if actors then 
+						for _, actor in ipairs(actors) do
+							if actor and actor:isValid() and actor:get("team") ~= parent:get("team") then
+								r = r - 1
+								boom = true
+								enemy = true
+								if optionalCondition and not hit[actor] then
+									local bullet = selfData.parent:fireBullet(actor.x, actor.y, 0, 1, 1, sprExp)
+									bullet:set("specific_target", actor.id)
+									hit[actor] = true
+									--print(bullet:get("damage"))
+								end
+								--break
+							end
+						end
+					else
+						break
+					end
+					if not enemy then
+						break
+					end
+				end
+				
+				if boom and optionalCondition then 
+					if not sfx.GiantJellyExplosion:isPlaying() then
+						sfx.GiantJellyExplosion:play(1.7, 0.2)
+					end
+					if onScreen(self) then
+						misc.shakeScreen(3)
+					end
+					--misc.fireExplosion(selfData.xLaser, selfData.yLaser, 16/19, 16/4, parent:get("damage") * ((r + 90) / 270), parent:get("team"), sprExp, nil)
+					--print(selfData.xLaser.."/"..selfData.yLaser)
+				end	
+				
+				local ogCondition = (selfData.laserAngle == selfData.laserAngleEnd)
+				local newCondition = (selfData.laserTime == selfData.maxLaserTime + selfData.maxLaserTime * selfData.parent:get("scepter"))
+				
+				if --[[ogCondition]] newCondition then 
+					selfData.state = "passive"
+					selfData.laserCharge = false
+					selfData.laserChargeTimer = nil
+					--[[
+					objPing:create(self.x, self.y)
+					objPingCircle:create(self.x, self.y)
+					]]
+					selfData.laserTime = 0
+					--selfData.collisionDetector:destroy()
+					--selfData.collisionDetector = nil
+				else
+					selfData.laserTime = math.approach(selfData.laserTime, selfData.maxLaserTime + selfData.maxLaserTime * selfData.parent:get("scepter"), 1)
+				end
+				
+				--selfData.laserAngle = selfData.laserAngle - 3 * selfData.laserDir
+				selfData.laserAngle = 269 + 1 --ayylmao
+				selfData.laserDir = 0
+			end
 		end
+	else
+		self:destroy()
 	end
 end)
 ctrl:addCallback("draw", function(self)
@@ -760,6 +766,7 @@ objDrone:addCallback("create", function(self)
 	selfData.direction = 0
 	selfData.newdirection = 0
 	selfData.turnSpeed = 0.05
+	selfData.targetTimer = 0
 	selfData.swapApproach = false
 end)
 objDrone:addCallback("step", function(self)
@@ -767,36 +774,40 @@ objDrone:addCallback("step", function(self)
 	local parent = selfData.parent
 	local control = selfData.control
 	
-	selfData.radius = math.approach(selfData.radius, selfData.radiusApproach, 0.1 * (selfData.radius - selfData.radiusApproach))
-	self.x = control.x + math.cos(math.rad(selfData.angle)) * selfData.radius
-	self.y = control.y - math.sin(math.rad(selfData.angle)) * selfData.radius
-	
-	if control:getData().state == "laser" then 
-		selfData.spinSpeed = math.approach(selfData.spinSpeed, 15*selfData.parent:get("attack_speed"), 0.05 * (15 - selfData.spinSpeed))
-		if not selfData.swapApproach then
-			selfData.radiusApproach = 18
+	if parent and parent:isValid() then
+		selfData.radius = math.approach(selfData.radius, selfData.radiusApproach, 0.1 * (selfData.radius - selfData.radiusApproach))
+		self.x = control.x + math.cos(math.rad(selfData.angle)) * selfData.radius
+		self.y = control.y - math.sin(math.rad(selfData.angle)) * selfData.radius
+		
+		if control:getData().state == "laser" then 
+			selfData.spinSpeed = math.approach(selfData.spinSpeed, 15*selfData.parent:get("attack_speed"), 0.05 * (15 - selfData.spinSpeed))
+			if not selfData.swapApproach then
+				selfData.radiusApproach = 18
+			end
+		else
+			selfData.spinSpeed = math.approach(selfData.spinSpeed, 5, 0.05 * (selfData.spinSpeed - 5))
+			if selfData.swapApproach then
+				selfData.radiusApproach = droneRadius
+			end
 		end
+		
+		if selfData.target and selfData.target:isValid() then
+			sfx.ChildDeath:play(2.4 + math.random(-2, 3) * 0.1, 0.4)
+			local angleStuff = control:getData().heat / 40
+			local angle = posToAngle(self.x, self.y, selfData.target.x, selfData.target.y, false) + math.random(-25 - angleStuff, 25 + angleStuff) * 0.5 --needs synced
+			local xx = self.x + math.cos(math.rad(angle)) * 6
+			local yy = self.y - math.sin(math.rad(angle)) * 6
+			local bullet = objBullet:create(xx, yy)
+			bullet:getData().parent = parent
+			bullet:getData().angle = angle
+			bullet:getData().ignoreGround = true
+			selfData.target = nil
+		end
+		
+		selfData.angle = (selfData.angle + selfData.spinSpeed * selfData.spinDir) % 360
 	else
-		selfData.spinSpeed = math.approach(selfData.spinSpeed, 5, 0.05 * (selfData.spinSpeed - 5))
-		if selfData.swapApproach then
-			selfData.radiusApproach = droneRadius
-		end
+		self:destroy()
 	end
-	
-	if selfData.target and selfData.target:isValid() then
-		sfx.ChildDeath:play(2.4 + math.random(-2, 3) * 0.1, 0.4)
-		local angleStuff = control:getData().heat / 40
-		local angle = posToAngle(self.x, self.y, selfData.target.x, selfData.target.y, false) + math.random(-25 - angleStuff, 25 + angleStuff) * 0.5 --needs synced
-		local xx = self.x + math.cos(math.rad(angle)) * 6
-		local yy = self.y - math.sin(math.rad(angle)) * 6
-		local bullet = objBullet:create(xx, yy)
-		bullet:getData().parent = parent
-		bullet:getData().angle = angle
-		bullet:getData().ignoreGround = true
-		selfData.target = nil
-	end
-	
-	selfData.angle = (selfData.angle + selfData.spinSpeed * selfData.spinDir) % 360
 end)
 
 --Blatantly stolen NK code !!!
@@ -851,6 +862,8 @@ obj.ScoutPad:addCallback("create", function(self)
 	self.mask = padMask
 end)
 obj.ScoutPad:addCallback("step", function(self)
+	
+
 	if self and self:isValid() then
 		local selfData = self:getData()
 		
