@@ -9,6 +9,5 @@ To install, take the Starstorm Lost folder out from the .zip, and place it into 
 You can find this by opening RoRML, navigating to Manage, and pressing Mods Folder.
 
 Known Issues:
-- downloading the mod give you Starstorm Lost as nested in Starstorm Lost-main, make sure to remove it from that folder after extracting
-- brawler will sometimes suplex enemies into the floor
+- downloading the mod from the git give you Starstorm Lost as nested in Starstorm Lost-main, make sure to remove it from that folder after extracting
 - none, this mod is perfect
