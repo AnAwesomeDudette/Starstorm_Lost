@@ -132,9 +132,11 @@ end)
 Duke:addCallback("useSkill", function(player, skill)
 	local playerAc = player:getAccessor()
 	local playerData = player:getData()
+		
+	local cd = false
 	
 	if player:get("activity") == 0 then
-		local cd = true
+		cd = true
 		
 		if skill == 1 then
 			-- Z skill
@@ -149,15 +151,20 @@ Duke:addCallback("useSkill", function(player, skill)
 		elseif skill == 3 then
 			-- C skill
 			player:survivorActivityState(3, player:getAnimation("shoot3"), 0.2, false, false)
-		elseif skill == 4 then
-			-- V skill
-			sfx.Crowbar:play(0.5)
-			playerData.dukeTime = not playerData.dukeTime
-			playerData.bulletTimeTimer = 0
 		end
-		if cd then
-			player:activateSkillCooldown(skill)
-		end
+	end
+		
+	if skill == 4 then
+		-- V skill
+		cd = true
+			
+		sfx.Crowbar:play(0.5)
+		playerData.dukeTime = not playerData.dukeTime
+		playerData.bulletTimeTimer = 0
+	end
+	
+	if cd then
+		player:activateSkillCooldown(skill)
 	end
 end)
 
