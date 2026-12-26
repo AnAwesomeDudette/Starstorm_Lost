@@ -1,0 +1,15 @@
+{
+    "name": "Starstorm Lost",
+	"version": "1.1.0",
+    "description": "Starstorm survivors that lost the poll, now finished up. \nCurrently implements four survivors. No profile codes yet. ssl_heckbosses soon.",
+	"internalname": "SSLost",
+    "author": "Neik, Jingo, Altzeus, DeegerDill, JESUSPXP, AnAwesomeDudette",
+	"mpcompat": true,
+	"dependencies": [
+		{
+			"name": "Starstorm",
+			"version": "1.13.1",
+			"optional": false
+		}
+	]
+}
