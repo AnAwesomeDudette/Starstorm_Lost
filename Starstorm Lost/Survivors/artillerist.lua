@@ -3,14 +3,17 @@ local path = "Survivors/Artillerist/"
 local Mortarman = Survivor.new("Artillerist")
 
 -- Sounds
---local sMortarmanShoot1 = Sound.load("MortarmanShoot1", path.."skill1")
+local sMortarmanShoot2 = Sound.load("MortarmanShoot2", path.."reload")
+local sMortarmanShoot4 = Sound.load("MortarmanShoot4", path.."special")
 
-local sprite = Sprite.load("Mortarman_Idle", path.."idle", 1, 6, 10)
-local sprite2 = Sprite.load("Mortarman_Shoot1_", path.."shoot1", 2, 6, 10)
+local idleSprite = Sprite.load("Mortarman_Idle", path.."idle", 1, 6, 10)
+local shoot2Sprite = Sprite.load("Mortarman_Shoot2", path.."shoot2", 5, 6, 10)
 
 -- Table sprites
 local sprites = {
-	idle = sprite,
+	idle = idleSprite,
+	idle_1 = idleSprite,
+	idle_2 = Sprite.load("Mortarman_Idle2", path.."idle2", 1, 6, 10),
 	walk = Sprite.load("Mortarman_Walk", path.."walk", 8, 8, 10),
 	jump = Sprite.load("Mortarman_Jump", path.."jump", 1, 6, 10),
 	climb = Sprite.load("Mortarman_Climb", path.."climb", 2, 5, 9),
@@ -18,14 +21,19 @@ local sprites = {
 	decoy = Sprite.load("Mortarman_Decoy", path.."Decoy", 1, 9, 10),
 	
 	shoot1 = Sprite.load("Mortarman_Shoot1", path.."shoot1", 6, 12, 22),
-	shoot2 = Sprite.load("Mortarman_Shoot2", path.."shoot2", 4, 6, 10),
+	shoot2 = shoot2Sprite,
+	shoot2_1 = shoot2Sprite,
+	shoot2_2 = Sprite.load("Mortarman_Shoot2_2", path.."shoot2_2", 5, 6, 10),
 	shoot3 = Sprite.load("Mortarman_Shoot3", path.."shoot3", 4, 6, 12),
+	bar = Sprite.load("Mortarman_Bar", path.."bar", 1, 4, 6),
 	
-	mortar = Sprite.load("Mortarman_Mortar", path.."Mortar", 1, 2, 3)
+	mortar = Sprite.load("Mortarman_Mortar", path.."Mortar", 2, 2, 3),
+	palette = Sprite.load("MortarmanPal", path.."Palette", 1, 0, 0)
 }
 
 -- Skill sprites
-local sprSkills = Sprite.load("Mortarman_Skills", path.."skills", 6, 0, 0)
+local sprSkills = Sprite.load("Mortarman_Skills", path.."skills", 8, 0, 0)
+local sprSkillsLoadout = Sprite.load("Mortarman_SkillsLoadout", path.."skillsLoadout", 4, 0, 0)
 local sprSkills2 = Sprite.load("Mortarman_Skills2", path.."skillsCount", 9, 0, 0)
 
 -- Selection sprite
@@ -36,7 +44,7 @@ Mortarman:setLoadoutInfo(
 [[The &y&Artillerist&!& is a mid-long ranged mortar wielding soldier focused
 on dealing damage at the widest coverage, no enemy is too big to fight.
 &y&Low Launch&!& yourself to distance yourself from threats and &y&Load&!&
-up to 8 missiles and blast enemies away from afar with &y&Tracking Munition.]], sprSkills)
+up to 8 missiles and blast enemies away from afar with &y&Tracking Munition.]], sprSkillsLoadout)
 
 if global.aprilFools then
 	Mortarman.displayName = "Bombardier"
@@ -45,16 +53,17 @@ Mortarman:setLoadoutInfo(
 on dealing damage at the widest coverage, no enemy is too big to fight.
 &y&Load&!& up to 8 missiles and blast enemies away from afar with
 &y&Tracking Munition&!&, and &y&Low Launch&!& yourself to distance yourself
-from threats.]], sprSkills)
+from threats.]], sprSkillsLoadout)
 end
 
 -- Skill descriptions
 
 Mortarman:setLoadoutSkill(1, "Salvo",
-[[Fire all loaded mortar bombs for &y&250% damage each.]])
+[[Fire all loaded mortar bombs for &y&270% damage each.]])
 
 Mortarman:setLoadoutSkill(2, "Load",
-[[Load an &y&extra shell&!& onto the mortar.]])
+[[Load an &y&extra shell&!& onto the mortar.
+&y&Hold for the duration of the cooldown&!& to quickly load &y&all shells.]])
 
 Mortarman:setLoadoutSkill(3, "Low Launch",
 [[Launch a mortar bomb below you that &b&knocks all characters back&!&.
@@ -87,6 +96,8 @@ Mortarman:addCallback("init", function(player)
 	
 	playerAc.mortarPellets = 0
 	
+	playerData.holdingX = false
+	playerData.xSpeedMult = 0
 	playerData.homingMortars = 0
 	
 	player:setAnimations(sprites)
@@ -94,25 +105,25 @@ Mortarman:addCallback("init", function(player)
 	if Difficulty.getActive() == dif.Drizzle then
 		player:survivorSetInitialStats(150, 13, 0.038)
 	else
-		player:survivorSetInitialStats(120, 13, 0.008)
+		player:survivorSetInitialStats(100, 13, 0.008)
 	end
 	
-	player:setSkill(1, "Salvo", "Fire all loaded mortar bombs for 250% damage each.",
+	player:setSkill(1, "Salvo", "Fire all loaded mortar bombs for 270% damage each.",
 	sprSkills, 1, 60)
 	
-	player:setSkill(2, "Load", "Load an extra shell onto the mortar.",
+	player:setSkill(2, "Load", "Load an extra shell onto the mortar. Hold for the duration of the cooldown to quickly load all shells.",
 	sprSkills, 2, 2 * 60)
 		
-	player:setSkill(3, "Low Launch", "Launch a mortar bomb below you that knocks all characters back, dealing 250% damage.",
-	sprSkills, 3, 3 * 60)
+	player:setSkill(3, "Low Launch", "Launch a mortar bomb below you that knocks all characters back. Deals 250% damage.",
+	sprSkills, 5, 3 * 60)
 		
 	player:setSkill(4, "Tracking Munition", "For 4 seconds, launched mortar bombs seek enemies.",
-	sprSkills, 4, 8 * 60)
+	sprSkills, 6, 8 * 60)
 end)
 
 -- Called when the player levels up
 Mortarman:addCallback("levelUp", function(player)
-	player:survivorLevelUpStats(25, 4, 0.0012, 2)
+	player:survivorLevelUpStats(24, 4.5, 0.0012, 2)
 end)
 
 -- Called when the player picks up the Ancient Scepter
@@ -120,7 +131,7 @@ Mortarman:addCallback("scepter", function(player)
 	player:setSkill(4,
 		"AtG Munition",
 		"For 4 seconds, fired mortars seek enemies directly, ignoring all ground.",
-		sprSkills, 5,
+		sprSkills, 7,
 		8 * 60
 	)
 end)
@@ -136,12 +147,19 @@ Mortarman:addCallback("useSkill", function(player, skill)
 			-- Z skill
 			player:survivorActivityState(1, player:getAnimation("shoot1"), 0.25, true, true)
 			if not playerData.skin_skill2Override then
-				player:setSkillIcon(2, sprSkills, 2)
+				if playerData.homingMortars > 0 then
+					player:setSkillIcon(2, sprSkills, 4)
+				else
+					player:setSkillIcon(2, sprSkills, 2)
+				end
 			end
 		elseif skill == 2 then
 			-- X skill
 			if playerAc.mortarPellets < 7 then
 				player:survivorActivityState(2, player:getAnimation("shoot2"), 0.25, true, true)
+				playerData.holdingX = true
+				player:setAnimation("idle_1", player:getAnimation("idle_2"))
+				player:setAnimation("shoot2_1", player:getAnimation("shoot2_2"))
 			else
 				cd = false
 			end
@@ -150,8 +168,15 @@ Mortarman:addCallback("useSkill", function(player, skill)
 			player:survivorActivityState(3, player:getAnimation("shoot3"), 0.25, false, false)
 		elseif skill == 4 then
 			-- V skill
-			sfx.JanitorShoot2_1:play(1.3)
+			sMortarmanShoot4:play(0.9 + math.random() * 0.2)
 			playerData.homingMortars = 240
+			
+			if playerAc.mortarPellets >= 7 then
+				player:setSkillIcon(2, sprSkills, 8)
+			else
+				player:setSkillIcon(2, sprSkills, 4)
+			end
+			player:setSkillIcon(1, sprSkills, 3)
 			--if playerAc.scepter > 0 then
 				--player:survivorActivityState(4, player:getAnimation("shoot5"), 0.25, true, false)
 			--else
@@ -166,11 +191,12 @@ end)
 
 local objMortar = Object.new("Mortar")
 objMortar.sprite = spr.EfMortar
-sprMortarMask = Sprite.load("Mortarman_MortarMask", path.."MortarMask", 1, 2, 3)
+local sprMortarMask = Sprite.load("Mortarman_MortarMask", path.."MortarMask", 1, 2, 3)
 objMortar:addCallback("create", function(self)
 	local selfData = self:getData()
 	local selfAc = self:getAccessor()
 	
+	self.spriteSpeed = 0
 	self.mask = sprMortarMask
 	
 	selfData.scepter = false
@@ -180,24 +206,29 @@ objMortar:addCallback("create", function(self)
 	selfData.team = "player"
 	selfData.life = 0
 	selfData.maxLife = 400
+	selfData.sideTolerance = 25
 	
-	selfData.faceDirection = 0
+	selfData.faceDirection = 1
 end)
 objMortar:addCallback("step", function(self)
 	local selfData = self:getData()
 	local selfAc = self:getAccessor()
 	
-	if misc.getOption("video.quality") > 1 then
+	if global.quality > 1 then
 		if selfData.homing then
-			ParticleType.find("Smoke4"):burst("middle", self.x, self.y, 1)
+			par.Smoke4:burst("middle", self.x, self.y, 1)
 		else
-			ParticleType.find("Smoke2"):burst("middle", self.x, self.y, 1)
+			par.Smoke2:burst("middle", self.x, self.y, 1)
 		end
 	end
 	
 	selfData.life = selfData.life + 1
 	
 	local pCollisionEnabled = false
+	
+	if selfData.sideTolerance < 100 then
+		selfData.sideTolerance = selfData.sideTolerance + 1
+	end
 	
 	if selfData.homing then
 		selfData.vspeed = 0
@@ -216,9 +247,9 @@ objMortar:addCallback("step", function(self)
 				pCollisionEnabled = true
 				selfData.speed = selfData.speed - 0.02 --aaaaa cringe
 			elseif not selfData.push then
-				for _, instance2 in ipairs(ParentObject.find("actors"):findAll()) do
+				for _, instance2 in ipairs(pobj.actors:findAll()) do
 					if instance2:get("team") ~= selfData.team then
-						if selfData.faceDirection == 0 or selfData.faceDirection > 0 and instance2.x > self.x - 100 or selfData.faceDirection < 0 and instance2.x < self.x + 100 then
+						if selfData.faceDirection > 0 and instance2.x > self.x - selfData.sideTolerance or selfData.faceDirection < 0 and instance2.x < self.x + selfData.sideTolerance then
 							local dis = distance(self.x, self.y, instance2.x, instance2.y)
 							if not target or dis < target.dis then
 								target = {inst = instance2, dis = dis}
@@ -278,13 +309,13 @@ objMortar:addCallback("destroy", function(self)
 			end
 		end
 		if selfData.parent and selfData.parent:isValid() then
-			selfData.parent:fireExplosion(self.x, self.y, 26 / 9, 18 / 4, 1, spr.EfExplosive)
+			selfData.parent:fireExplosion(self.x, self.y, 26 / 9, 18 / 4, 2.5, spr.EfExplosive)
 		end
 		
 		sfx.GiantJellyExplosion:play()
 	else
 		if selfData.parent and selfData.parent:isValid() then
-			selfData.parent:fireExplosion(self.x, self.y, 26 / 9, 18 / 4, 2.5, spr.EfExplosive)
+			selfData.parent:fireExplosion(self.x, self.y, 26 / 9, 18 / 4, 2.7, spr.EfExplosive)
 		end
 		sfx.GiantJellyExplosion:play(1.4)
 	end
@@ -314,6 +345,7 @@ Mortarman:addCallback("onSkill", function(player, skill, relevantFrame)
 					mortar:getData().team = playerAc.team
 					mortar:getData().parent = player
 					if playerData.homingMortars > 0 then
+						mortar.subimage = 2
 						mortar:getData().scepter = playerAc.scepter
 						mortar:getData().homing = true
 						mortar:getData().speed = speed - 1
@@ -333,11 +365,29 @@ Mortarman:addCallback("onSkill", function(player, skill, relevantFrame)
 		
 	elseif skill == 2 and not player:getData().skin_skill2Override then
 		-- Overcharge
-		if relevantFrame == 2 and playerAc.mortarPellets < 7 then
-			sfx.GiantJellyHit:play(0.7, 0.5)
+		if relevantFrame == 1 then
+			if playerData.holdingX then
+				player:setAlarm(3, math.max(player:getAlarm(3) - playerData.xSpeedMult * 120, 10))
+				playerData.xSpeedMult = playerData.xSpeedMult + 1
+			end
+		elseif relevantFrame == 2 and playerAc.mortarPellets < 7 then
+			sMortarmanShoot2:play(0.9 + math.random() * 0.2, 0.9)
 			playerAc.mortarPellets = playerAc.mortarPellets + 1
 			if playerAc.mortarPellets >= 7 then
-				player:setSkillIcon(2, sprSkills, 6)
+				player:setSkillIcon(2, sprSkills, 8)
+			end
+		elseif relevantFrame == 4 then
+			if playerData.holdingX then
+				if #obj.CustomBar:findMatching("parent", player.id) == 0 and playerData.xSpeedMult == 1 then
+					local bar = obj.CustomBar:create(player.x, player.y)
+					bar:set("parent", player.id)
+					bar:set("maxtime", player:getAlarm(3))
+					bar:set("time", player:getAlarm(3))
+					bar:set("barColor", Color.fromHex(0xE8C7AE).gml)
+					bar:set("charge", 1)
+					bar.sprite = player:getAnimation("bar")
+					playerData.bar = bar
+				end
 			end
 		end
 		
@@ -365,19 +415,42 @@ end)
 Mortarman:addCallback("step", function(player)
 	local playerData = player:getData()
 	
+	if playerData.holdingX and (not player:get("swiftSkateboard") or player:get("swiftSkateboard") == 0) then
+		player:set("moveLeft", 0)
+		player:set("moveRight", 0)
+	end
+	if syncControlRelease(player, "ability2") or (player:get("activity") ~= 0 and player:get("activity") ~= 2) then
+		playerData.holdingX = false
+		playerData.xSpeedMult = 0
+		player:setAnimation("idle", player:getAnimation("idle"))
+		player:setAnimation("shoot2", player:getAnimation("shoot2"))
+		if playerData.bar and playerData.bar:isValid() then
+			playerData.bar:destroy()
+		end
+	end
+	
 	if playerData.homingMortars > 0 then
 		playerData.homingMortars = playerData.homingMortars - 1
+		if playerData.homingMortars == 0 then
+			if player:get("mortarPellets") >= 7 then
+				player:setSkillIcon(2, sprSkills, 8)
+			else
+				player:setSkillIcon(2, sprSkills, 2)
+				player:setSkillIcon(1, sprSkills, 1)
+			end
+		end
 	end
 end)
-
 
 callback.register("onPlayerDraw", function(player)
 	local playerData = player:getData()
 	if playerData.homingMortars and playerData.homingMortars > 0 then
-		local x1 = player.x - 20
-		local y1 = player.y + 10 
-		local x2 = player.x + 20
-		local y2 = player.y + 11
+		local x1 = player.x - 17
+		--local y1 = player.y - 15 
+		local y1 = player.y + 19
+		local x2 = player.x + 16
+          --local y2 = player.y -14
+		local y2 = player.y + 20
 		local current = playerData.homingMortars
 		local maximum = 240
 		local color1 = Mortarman.loadoutColor
@@ -398,8 +471,7 @@ callback.register("onPlayerDraw", function(player)
 	end
 end)
 
-
-callback.register("onPlayerHUDDraw", function(player, x, y)
+local onPlayerHUDDrawCall = function(player, x, y)
 	if player:getSurvivor() == Mortarman and not player:getData().skin_skill1Override then
 		local bullets = player:get("mortarPellets")
 		
@@ -410,6 +482,10 @@ callback.register("onPlayerHUDDraw", function(player, x, y)
 			x = x
 		}
 	end
+end
+
+Mortarman:addCallback("init", function(player)
+	callback.register("onPlayerHUDDraw", onPlayerHUDDrawCall)
 end)
 
 sur.Mortarman = Mortarman
